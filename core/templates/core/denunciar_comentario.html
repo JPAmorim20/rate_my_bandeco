@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Denunciar Comentário</title>
+</head>
+<body>
+    <h2>Denunciar Comentário do Usuário {{ avaliacao.usuario.username }}</h2>
+    <p>{{ avaliacao.comentario }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <label>Selecione o motivo:</label><br>
+        {% for valor, label in motivos %}
+            <input type="radio" name="motivo" value="{{ valor }}">{{ label }}<br>
+        {% endfor %}
+        <button type="submit">Denunciar</button>
+    </form>
+    <a href="{% url 'cardapio' avaliacao.restaurante.id %}">Cancelar</a>
+</body>
+</html>

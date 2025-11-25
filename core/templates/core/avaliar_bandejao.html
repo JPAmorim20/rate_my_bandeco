@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Avaliar Bandejão - {{ restaurante.nome }}</title>
+</head>
+<body>
+    <h1>Avaliar Bandejão - {{ restaurante.nome }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <label for="estrelas">Avaliação em Estrelas:</label>
+        <select name="estrelas" id="estrelas" required>
+            <option value="1">1 estrela</option>
+            <option value="2">2 estrelas</option>
+            <option value="3">3 estrelas</option>
+            <option value="4">4 estrelas</option>
+            <option value="5">5 estrelas</option>
+        </select><br>
+        <label for="comentario">Comentário:</label>
+        <textarea name="comentario" id="comentario" rows="4"></textarea><br>
+        <button type="submit">Enviar Avaliação</button>
+    </form>
+    <a href="{% url 'cardapio' restaurante.id %}">Voltar</a>
+</body>
+</html>

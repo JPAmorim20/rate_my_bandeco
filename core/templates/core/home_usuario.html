@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurantes Universitários - Rate My Bandeco</title>
+</head>
+<body>
+    <h1>Restaurantes Universitários</h1>
+    <p>Escolha um restaurante para ver o cardápio e avaliações:</p>
+    <div>
+        {% for restaurante in restaurantes %}
+            <div style="border:1px solid #ccc; padding:16px; margin-bottom:10px;">
+                <strong>{{ restaurante.nome }}</strong><br>
+                {{ restaurante.unidade }}<br>
+                <b>Capacidade:</b> {{ restaurante.capacidade_refeicoes }} refeições/dia<br>
+                <span>{{ restaurante.descricao }}</span><br>
+                <a href="{% url 'cardapio' restaurante.id %}"><button>Mostrar Cardápio</button></a>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{% url 'logout' %}">Sair</a>
+</body>
+</html>

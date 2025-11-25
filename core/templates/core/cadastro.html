@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cadastro - Rate My Bandeco</title>
+</head>
+<body>
+    <h1>Rate My Bandeco</h1>
+    <h2>Cadastro</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Cadastrar</button>
+    </form>
+    <p>Já tem uma conta? <a href="{% url 'login' %}">Login</a></p>
+</body>
+</html>

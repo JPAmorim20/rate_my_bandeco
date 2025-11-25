@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cardápio do {{ restaurante.nome }}</title>
+</head>
+<body>
+    <h1>{{ restaurante.nome }}</h1>
+    {% if cardapio %}
+        <h2>Cardápio de {{ cardapio.data }}</h2>
+        <p><strong>Prato principal:</strong> {{ cardapio.prato_principal }}</p>
+        <p><strong>Opção vegetariana:</strong> {{ cardapio.opcao_vegetariana }}</p>
+        <p><strong>Guarnição:</strong> {{ cardapio.guarnicao }}</p>
+        <p><strong>Saladas:</strong> {{ cardapio.saladas }}</p>
+        <p><strong>Sobremesa:</strong> {{ cardapio.sobremesa }}</p>
+    {% else %}
+        <p>Não há cardápio cadastrado.</p>
+    {% endif %}
+
+    <a href="{% url 'avaliar_bandejao' restaurante.id cardapio.id %}">
+    <button>Avaliar Bandejão</button>
+    </a>
+
+    <h2>Avaliações dos Usuários</h2>
+    {% for avaliacao in avaliacoes %}
+        <div>
+            <strong>{{ avaliacao.usuario.username }}</strong> ({{ avaliacao.curso }}): {{ avaliacao.estrelas }} estrelas<br>
+            {{ avaliacao.comentario }}<br>
+            <hr>
+        </div>
+    <a href="{% url 'denunciar_comentario' avaliacao.id %}">
+    <button>Denunciar comentário</button>
+    </a>
+    {% empty %}
+        <p>Ainda não há avaliações.</p>
+    {% endfor %}
+    
+    <a href="{% url 'home_usuario' %}">Voltar</a>
+</body>
+</html>
