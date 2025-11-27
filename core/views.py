@@ -2,9 +2,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from .forms import CadastroForm, LoginForm
-from .models import Restaurante, Cardapio, Avaliacao, DenunciaComentario
+from .models import Restaurante, Cardapio, Avaliacao, DenunciaComentario, User
 from django.db.models import Avg, Count
 from datetime import date, timedelta
+import uuid
+from django.core.mail import send_mail
+from django.conf import settings
 
 def landing_view(request):
     if request.user.is_authenticated:
@@ -18,34 +21,99 @@ def cadastro_view(request):
     if request.method == 'POST':
         form = CadastroForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            # Direciona para o fluxo correto
-            if user.is_admin:
-                return redirect('painel_admin')
-            else:
-                return redirect('home_usuario')
+            user = form.save(commit=False)
+            user.is_active = False  # Desativa até confirmar email
+            user.token_confirmacao = str(uuid.uuid4())
+            user.save()
+            
+            # Enviar email de confirmação
+            link_confirmacao = f"http://{request.get_host()}/confirmar-email/{user.token_confirmacao}/"
+            assunto = "Confirme seu email - Rate My Bandeco"
+            mensagem = f"""
+            Olá {user.username},
+
+            Obrigado por se cadastrar no Rate My Bandeco!
+
+            Para confirmar seu email, clique no link abaixo:
+            {link_confirmacao}
+
+            Se não foi você quem fez este cadastro, ignore este email.
+
+            Atenciosamente,
+            Equipe Rate My Bandeco
+            """
+            
+            send_mail(
+                assunto,
+                mensagem,
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+            
+            return render(request, 'core/cadastro_confirmacao.html', {
+                'email': user.email,
+                'mensagem': 'Um email de confirmação foi enviado para seu email. Verifique sua caixa de entrada!'
+            })
     else:
         form = CadastroForm()
     return render(request, 'core/cadastro.html', {'form': form})
 
+
+def confirmar_email_view(request, token):
+    try:
+        user = User.objects.get(token_confirmacao=token)
+        user.email_confirmado = True
+        user.is_active = True
+        user.token_confirmacao = ""
+        user.save()
+        return render(request, 'core/email_confirmado.html', {'sucesso': True})
+    except User.DoesNotExist:
+        return render(request, 'core/email_confirmado.html', {'sucesso': False})
+
 def login_view(request):
     if request.method == 'POST':
-        form = LoginForm(request, data=request.POST)
-        if form.is_valid():
-            user = authenticate(
-                username=form.cleaned_data.get('username'),
-                password=form.cleaned_data.get('password')
-            )
-            if user is not None:
-                login(request, user)
-                if user.is_admin:
-                    return redirect('painel_admin')
-                else:
-                    return redirect('home_usuario')
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            # Admins/staff não precisam confirmar email
+            if not user.is_staff and not user.email_confirmado:
+                return render(request, 'core/login.html', {
+                    'form': LoginForm(),
+                    'erro': 'Por favor, confirme seu email antes de fazer login.'
+                })
+            
+            login(request, user)
+            if user.is_admin:
+                return redirect('painel_admin')
+            else:
+                return redirect('home_usuario')
+        else:
+            # Tenta encontrar o usuário para verificar se é email não confirmado
+            try:
+                user_nao_confirmado = User.objects.get(username=username)
+                if not user_nao_confirmado.email_confirmado and user_nao_confirmado.check_password(password):
+                    return render(request, 'core/login.html', {
+                        'form': LoginForm(),
+                        'erro': 'Por favor, confirme seu email antes de fazer login.'
+                    })
+            except User.DoesNotExist:
+                pass
+            
+            # Credenciais inválidas
+            return render(request, 'core/login.html', {
+                'form': LoginForm(),
+                'erro': 'Usuário ou senha inválidos.'
+            })
     else:
         form = LoginForm()
+    
     return render(request, 'core/login.html', {'form': form})
+
+
 
 def logout_view(request):
     logout(request)

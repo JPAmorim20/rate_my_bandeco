@@ -5,6 +5,8 @@ from django.contrib.auth.models import AbstractUser
 class User(AbstractUser):
     curso = models.CharField(max_length=100)
     is_admin = models.BooleanField(default=False)
+    email_confirmado = models.BooleanField(default=False)
+    token_confirmacao = models.CharField(max_length=100, blank=True, null=True)
 
 class Restaurante(models.Model):
     nome = models.CharField(max_length=100)
