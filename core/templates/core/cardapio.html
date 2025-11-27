@@ -1,39 +1,439 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <title>Cardápio do {{ restaurante.nome }}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio - {{ restaurante.nome }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-top: 16px;
+            border: none;
+        }
+
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #667eea;
+            display: inline-block;
+        }
+
+
+        .menu-item {
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+
+        .menu-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            min-width: 120px;
+        }
+
+
+        .menu-value {
+            color: #666;
+            font-size: 14px;
+            flex: 1;
+            text-align: right;
+        }
+
+
+        .no-menu {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+
+        .reviews-section {
+            margin-top: 30px;
+        }
+
+
+        .review-card {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+
+        .review-card:hover {
+            background: #f5f5f5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+
+        .review-user {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+
+        .review-course {
+            font-size: 12px;
+            color: #999;
+            font-weight: normal;
+            display: block;
+            margin-top: 2px;
+        }
+
+
+        .review-rating {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+
+        .review-comment {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+
+        .report-btn {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+
+        .report-btn:hover {
+            background: #fdd;
+            border-color: #c33;
+        }
+
+
+        .no-reviews {
+            text-align: center;
+            color: #999;
+            padding: 30px 20px;
+            font-size: 14px;
+        }
+
+
+        .evaluate-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+
+        .evaluate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+
+
+        .evaluate-btn:active {
+            transform: translateY(0);
+        }
+
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #667eea;
+            color: #667eea;
+            background: white;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+
+        .action-btn:hover {
+            background: #f9f9f9;
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+
+            .menu-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+
+            .menu-value {
+                text-align: left;
+                margin-top: 4px;
+            }
+
+
+            .actions {
+                flex-direction: column;
+            }
+
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+
+            .header {
+                padding: 16px;
+            }
+
+
+            .section {
+                padding: 16px;
+            }
+
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>{{ restaurante.nome }}</h1>
-    {% if cardapio %}
-        <h2>Cardápio de {{ cardapio.data }}</h2>
-        <p><strong>Prato principal:</strong> {{ cardapio.prato_principal }}</p>
-        <p><strong>Opção vegetariana:</strong> {{ cardapio.opcao_vegetariana }}</p>
-        <p><strong>Guarnição:</strong> {{ cardapio.guarnicao }}</p>
-        <p><strong>Saladas:</strong> {{ cardapio.saladas }}</p>
-        <p><strong>Sobremesa:</strong> {{ cardapio.sobremesa }}</p>
-    {% else %}
-        <p>Não há cardápio cadastrado.</p>
-    {% endif %}
-
-    <a href="{% url 'avaliar_bandejao' restaurante.id cardapio.id %}">
-    <button>Avaliar Bandejão</button>
-    </a>
-
-    <h2>Avaliações dos Usuários</h2>
-    {% for avaliacao in avaliacoes %}
-        <div>
-            <strong>{{ avaliacao.usuario.username }}</strong> ({{ avaliacao.curso }}): {{ avaliacao.estrelas }} estrelas<br>
-            {{ avaliacao.comentario }}<br>
-            <hr>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ {{ restaurante.nome }}</h1>
+            <p>📍 {{ restaurante.unidade }}</p>
+            <a href="{% url 'home_usuario' %}" class="back-btn">← Voltar</a>
         </div>
-    <a href="{% url 'denunciar_comentario' avaliacao.id %}">
-    <button>Denunciar comentário</button>
-    </a>
-    {% empty %}
-        <p>Ainda não há avaliações.</p>
-    {% endfor %}
-    
-    <a href="{% url 'home_usuario' %}">Voltar</a>
+
+
+        {% if cardapio %}
+            <div class="section">
+               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div class="section-title">Cardápio de {{ cardapio.data }}</div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <span style="background: #f0f0f0; color: #666; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+            🍽️ {{ cardapio.tipo_refeicao }}
+        </span>
+        <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+            ⭐ {{ media_estrelas }}/5
+        </span>
+    </div>
+</div>
+
+
+
+                <div class="menu-item">
+                    <span class="menu-label">Prato Principal:</span>
+                    <span class="menu-value">{{ cardapio.prato_principal }}</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-label">Prato Secundário:</span>
+                    <span class="menu-value">{{ cardapio.prato_secundario }}</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-label">Opção Vegetariana:</span>
+                    <span class="menu-value">{{ cardapio.opcao_vegetariana }}</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-label">Guarnição:</span>
+                    <span class="menu-value">{{ cardapio.guarnicao }}</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-label">Saladas:</span>
+                    <span class="menu-value">{{ cardapio.saladas }}</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-label">Sobremesa:</span>
+                    <span class="menu-value">{{ cardapio.sobremesa }}</span>
+                </div>
+            </div>
+
+
+            {% if cardapio %}
+                <a href="{% url 'avaliar_bandejao' restaurante.id cardapio.id %}">
+                    <button class="evaluate-btn">⭐ Avaliar Bandejão</button>
+                </a>
+            {% endif %}
+        {% else %}
+            <div class="section">
+                <div class="no-menu">
+                    📋 Nenhum cardápio cadastrado para este restaurante.
+                </div>
+            </div>
+        {% endif %}
+
+
+        <div class="section reviews-section">
+            <div class="section-title">Avaliações dos Usuários</div>
+            {% if avaliacoes %}
+                {% for avaliacao in avaliacoes %}
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div>
+                                <span class="review-user">{{ avaliacao.usuario.username }}</span>
+                                <span class="review-course">{{ avaliacao.curso }}</span>
+                            </div>
+                            <span class="review-rating">⭐ {{ avaliacao.estrelas }}/5</span>
+                        </div>
+                        <p class="review-comment">{{ avaliacao.comentario }}</p>
+                        <div class="review-actions">
+                            <a href="{% url 'denunciar_comentario' avaliacao.id %}" class="report-btn">
+                                🚩 Denunciar
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-reviews">
+                    💬 Ainda não há avaliações. Seja o primeiro a avaliar!
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </body>
 </html>

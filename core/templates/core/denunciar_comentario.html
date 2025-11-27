@@ -1,19 +1,291 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <title>Denunciar Comentário</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denunciar Comentário - Rate My Bandeco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .comment-section {
+            background: #fef9f0;
+            border-left: 4px solid #ffc107;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .comment-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .comment-text {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .reason-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .reason-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reason-option:hover {
+            background: #f9f9f9;
+            border-color: #667eea;
+        }
+
+        .reason-option input[type="radio"] {
+            margin-top: 4px;
+            cursor: pointer;
+            accent-color: #667eea;
+            width: 18px;
+            height: 18px;
+        }
+
+        .reason-label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .reason-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .reason-description {
+            font-size: 12px;
+            color: #999;
+            display: block;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(231, 76, 60, 0.3);
+            background: #c0392b;
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            color: #667eea;
+            border: 1px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cancel-btn:hover {
+            background: #f9f9f9;
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #856404;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .reason-option {
+                padding: 10px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h2>Denunciar Comentário do Usuário {{ avaliacao.usuario.username }}</h2>
-    <p>{{ avaliacao.comentario }}</p>
-    <form method="post">
-        {% csrf_token %}
-        <label>Selecione o motivo:</label><br>
-        {% for valor, label in motivos %}
-            <input type="radio" name="motivo" value="{{ valor }}">{{ label }}<br>
-        {% endfor %}
-        <button type="submit">Denunciar</button>
-    </form>
-    <a href="{% url 'cardapio' avaliacao.restaurante.id %}">Cancelar</a>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">🚩</div>
+            <h1>Denunciar Comentário</h1>
+            <p>Ajude-nos a manter a comunidade segura</p>
+        </div>
+
+        <div class="comment-section">
+            <div class="comment-title">Comentário Denunciado</div>
+            <div class="comment-user">{{ avaliacao.usuario.username }} ({{ avaliacao.curso }})</div>
+            <div class="comment-text">"{{ avaliacao.comentario }}"</div>
+        </div>
+
+        <div class="warning-box">
+            ⚠️ Denúncias falsas podem resultar em restrições na sua conta. Denuncie apenas conteúdo que viole as regras.
+        </div>
+
+        <div class="info-box">
+            ℹ️ Sua denúncia será analisada pelos moderadores. Obrigado por ajudar a manter nossa comunidade segura!
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Selecione o motivo da denúncia</label>
+                <div class="reason-options">
+                    {% for valor, label in motivos %}
+                        <div class="reason-option">
+                            <input 
+                                type="radio" 
+                                id="motivo_{{ valor }}" 
+                                name="motivo" 
+                                value="{{ valor }}"
+                                required
+                            >
+                            <label for="motivo_{{ valor }}" class="reason-label">
+                                <span class="reason-name">{{ label }}</span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">🚩 Enviar Denúncia</button>
+                <a href="{% url 'cardapio' avaliacao.restaurante.id %}" class="cancel-btn">Cancelar</a>
+            </div>
+        </form>
+    </div>
 </body>
 </html>

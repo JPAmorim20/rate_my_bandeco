@@ -54,17 +54,30 @@ def logout_view(request):
 def home_usuario(request):
     if not request.user.is_authenticated or request.user.is_admin:
         return redirect('login')
+    
     restaurantes = Restaurante.objects.all()
+    
+    # Adiciona a média de avaliações a cada restaurante
+    for restaurante in restaurantes:
+        media = Avaliacao.objects.filter(restaurante=restaurante).aggregate(Avg('estrelas'))['estrelas__avg']
+        restaurante.media_estrelas = round(media, 1) if media else 0
+    
     return render(request, 'core/home_usuario.html', {'restaurantes': restaurantes})
 
 def cardapio_view(request, restaurante_id):
     restaurante = Restaurante.objects.get(id=restaurante_id)
-    cardapio = Cardapio.objects.filter(restaurante=restaurante).order_by('-data').first()  # Cardápio mais recente
+    cardapio = Cardapio.objects.filter(restaurante=restaurante).order_by('-data').first()
     avaliacoes = Avaliacao.objects.filter(restaurante=restaurante, cardapio=cardapio)
+    
+    # Calcula a média de avaliações deste cardápio
+    media = avaliacoes.aggregate(Avg('estrelas'))['estrelas__avg']
+    media_estrelas = round(media, 1) if media else 0
+    
     return render(request, 'core/cardapio.html', {
         'restaurante': restaurante,
         'cardapio': cardapio,
         'avaliacoes': avaliacoes,
+        'media_estrelas': media_estrelas,
     })
 
 def avaliar_bandejao_view(request, restaurante_id, cardapio_id):
