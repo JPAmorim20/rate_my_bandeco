@@ -21,4 +21,6 @@ urlpatterns = [
     path('painel/moderar/', views.moderar_comentarios_view, name='moderar_comentarios'),
     path('painel/restaurante/<int:restaurante_id>/', views.dashboard_restaurante_view, name='dashboard_restaurante'),
     path('painel/restaurante/<int:restaurante_id>/novo_cardapio/', views.novo_cardapio_view, name='novo_cardapio'),
+    path('api/restaurantes/', views.api_restaurantes, name='api_restaurantes'),
+
 ]

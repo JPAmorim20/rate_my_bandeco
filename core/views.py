@@ -123,14 +123,7 @@ def home_usuario(request):
     if not request.user.is_authenticated or request.user.is_admin:
         return redirect('login')
     
-    restaurantes = Restaurante.objects.all()
-    
-    # Adiciona a média de avaliações a cada restaurante
-    for restaurante in restaurantes:
-        media = Avaliacao.objects.filter(restaurante=restaurante).aggregate(Avg('estrelas'))['estrelas__avg']
-        restaurante.media_estrelas = round(media, 1) if media else 0
-    
-    return render(request, 'core/home_usuario.html', {'restaurantes': restaurantes})
+    return render(request, 'core/home_usuario.html')
 
 def cardapio_view(request, restaurante_id):
     restaurante = Restaurante.objects.get(id=restaurante_id)
@@ -283,3 +276,15 @@ def moderar_denuncias_view(request):
             denuncia.status = "Improcedente"
         denuncia.save()
     return render(request, 'core/moderar_comentarios.html', {'denuncias': denuncias})
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .serializers import RestauranteSerializer
+
+@api_view(['GET'])
+def api_restaurantes(request):
+    """API que retorna lista de restaurantes com suas médias de avaliações"""
+    restaurantes = Restaurante.objects.all()
+    serializer = RestauranteSerializer(restaurantes, many=True)
+    return Response(serializer.data)
