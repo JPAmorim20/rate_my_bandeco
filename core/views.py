@@ -288,3 +288,28 @@ def api_restaurantes(request):
     restaurantes = Restaurante.objects.all()
     serializer = RestauranteSerializer(restaurantes, many=True)
     return Response(serializer.data)
+
+
+
+@login_required(login_url='login')
+def perfil_usuario(request):
+    """Exibe e edita o perfil do usuário"""
+    if request.user.is_admin:
+        return redirect('painel_admin')
+    
+    if request.method == 'POST':
+        # Atualizar dados do perfil
+        novo_curso = request.POST.get('curso')
+        
+        if novo_curso:
+            request.user.curso = novo_curso
+            request.user.save()
+            
+            # Mensagem de sucesso (usando messages do Django)
+            from django.contrib import messages
+            messages.success(request, 'Perfil atualizado com sucesso!')
+            return redirect('perfil_usuario')
+    
+    return render(request, 'core/perfil_usuario.html', {
+        'usuario': request.user
+    })
